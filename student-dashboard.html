@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard - ExamPro</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    body {
+      background: linear-gradient(135deg, #111b2e 0%, #080c14 100%);
+      min-height: 100vh;
+    }
+
+    .dashboard-header {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.1) 0%, rgba(129, 140, 248, 0.1) 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 24px 0;
+      margin-bottom: 32px;
+    }
+
+    .dashboard-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .dashboard-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .user-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+      color: #000;
+    }
+
+    .user-details h3 {
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .user-details p {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .logout-btn {
+      background: rgba(248, 113, 113, 0.15);
+      border: 1px solid rgba(248, 113, 113, 0.3);
+      color: #f87171;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .logout-btn:hover {
+      background: rgba(248, 113, 113, 0.25);
+      border-color: #f87171;
+    }
+
+    .page-title {
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+
+    .page-subtitle {
+      color: var(--muted);
+      margin-bottom: 32px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+      margin-bottom: 48px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      transition: all 0.3s;
+    }
+
+    .stat-card:hover {
+      border-color: var(--accent);
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .stat-subtext {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .exams-section h2 {
+      font-size: 1.3rem;
+      margin-bottom: 16px;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #000;
+    }
+
+    .exams-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .exam-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      transition: all 0.4s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .exam-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s;
+    }
+
+    .exam-card:hover::before {
+      transform: scaleX(1);
+    }
+
+    .exam-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.15);
+    }
+
+    .exam-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      margin-bottom: 16px;
+    }
+
+    .exam-icon {
+      font-size: 28px;
+    }
+
+    .exam-status {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      padding: 4px 8px;
+      background: rgba(52, 211, 153, 0.1);
+      color: var(--green);
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .exam-status.pending {
+      background: rgba(251, 191, 36, 0.1);
+      color: #fbbf24;
+    }
+
+    .exam-status.submitted {
+      background: rgba(248, 113, 113, 0.1);
+      color: #f87171;
+    }
+
+    .exam-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .exam-description {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    .exam-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .meta-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .meta-value {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .exam-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .exam-btn {
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-decoration: none;
+      text-align: center;
+    }
+
+    .exam-btn-primary {
+      background: var(--accent);
+      color: #000;
+    }
+
+    .exam-btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.25);
+    }
+
+    .exam-btn-secondary {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .exam-btn-secondary:hover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.06);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+    }
+
+    .empty-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+
+    .empty-state h3 {
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 768px) {
+      .dashboard-nav {
+        flex-direction: column;
+        gap: 12px;
+        align-items: start;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .exams-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .page-title {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+ 
+  <div class="dashboard-header">
+    <div class="dashboard-container">
+      <div class="dashboard-nav">
+        <div>
+          <h1 class="page-title"> Student Dashboard</h1>
+          <p class="page-subtitle">Manage and take your exams</p>
+        </div>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+      </div>
+
+      <div class="user-info">
+        <div class="user-avatar" id="userAvatar">S</div>
+        <div class="user-details">
+          <h3 id="userName">Student Name</h3>
+          <p id="userEmail">STU001</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="dashboard-container">
+    
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Exams Available</div>
+        <div class="stat-value" id="totalExams">0</div>
+        <div class="stat-subtext">Ready to take</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Completed</div>
+        <div class="stat-value" id="completedExams">0</div>
+        <div class="stat-subtext">Out of all exams</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Average Score</div>
+        <div class="stat-value" id="averageScore">0%</div>
+        <div class="stat-subtext">Across all exams</div>
+      </div>
+    </div>
+
+   
+    <div class="exams-section">
+      <h2>Available Exams</h2>
+
+      
+      <div class="filter-bar">
+        <button class="filter-btn active" onclick="filterExams('all')">All</button>
+        <button class="filter-btn" onclick="filterExams('pending')">Pending</button>
+        <button class="filter-btn" onclick="filterExams('completed')">Completed</button>
+      </div>
+
+      
+      <div class="exams-grid" id="examsContainer">
+        
+      </div>
+    </div>
+  </div>
+
+  <script>
+    
+    const exams = [
+      {
+        id: 1,
+        title: 'Web Development Technologies',
+        description: 'HTML, CSS, JavaScript and responsive web design',
+        duration: 120,
+        questions: 10,
+        status: 'pending',
+        date: '2024-12-25',
+        score: null
+      },
+      {
+        id: 2,
+        title: 'Data Structures',
+        description: 'Arrays, Linked Lists, Trees, Graphs and Algorithms',
+        duration: 120,
+        questions: 10,
+        status: 'pending',
+        date: '2024-12-26',
+        score: null
+      },
+      {
+        id: 3,
+        title: 'Kali Linux',
+        description: 'Penetration testing tools and network security',
+        duration: 120,
+        questions: 10,
+        status: 'completed',
+        date: '2024-12-20',
+        score: 85
+      },
+      {
+        id: 4,
+        title: 'Ethical Hacking',
+        description: 'Security vulnerabilities and exploitation techniques',
+        duration: 120,
+        questions: 10,
+        status: 'pending',
+        date: '2024-12-28',
+        score: null
+      },
+      {
+        id: 5,
+        title: 'Operating System and Security',
+        description: 'OS fundamentals, permissions, firewalls and security protocols',
+        duration: 120,
+        questions: 10,
+        status: 'completed',
+        date: '2024-12-15',
+        score: 92
+      }
+    ];
+
+    let currentFilter = 'all';
+
+    function initDashboard() {
+      
+      const userRole = sessionStorage.getItem('userRole');
+      const userId = sessionStorage.getItem('userId');
+
+      if (userRole !== 'student' || !userId) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      
+      document.getElementById('userName').textContent = 'Student ' + userId;
+      document.getElementById('userEmail').textContent = userId;
+      document.getElementById('userAvatar').textContent = 'S';
+
+      
+      updateStats();
+
+     
+      renderExams();
+    }
+
+    function updateStats() {
+      const totalExams = exams.length;
+      const completedExams = exams.filter(e => e.status === 'completed').length;
+      const scores = exams.filter(e => e.score !== null).map(e => e.score);
+      const averageScore = scores.length > 0 
+        ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length)
+        : 0;
+
+      document.getElementById('totalExams').textContent = totalExams;
+      document.getElementById('completedExams').textContent = completedExams;
+      document.getElementById('averageScore').textContent = averageScore + '%';
+    }
+
+    function renderExams() {
+      const container = document.getElementById('examsContainer');
+      
+      const filtered = currentFilter === 'all' 
+        ? exams 
+        : exams.filter(e => e.status === currentFilter);
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state" style="grid-column: 1/-1;">
+            <div class="empty-icon"></div>
+            <h3>No exams found</h3>
+            <p>Check back later for new exams</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(exam => `
+        <div class="exam-card">
+          <div class="exam-header">
+            <div class="exam-icon"></div>
+            <div class="exam-status ${exam.status}">
+              ${exam.status === 'completed' ? '✓ Completed' : ' Pending'}
+            </div>
+          </div>
+
+          <h3 class="exam-title">${exam.title}</h3>
+          <p class="exam-description">${exam.description}</p>
+
+          <div class="exam-meta">
+            <div class="meta-item">
+              <span class="meta-label">Duration</span>
+              <span class="meta-value">${exam.duration} mins</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Questions</span>
+              <span class="meta-value">${exam.questions}</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Date</span>
+              <span class="meta-value">${new Date(exam.date).toLocaleDateString()}</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Score</span>
+              <span class="meta-value">${exam.score !== null ? exam.score + '%' : '-'}</span>
+            </div>
+          </div>
+
+          <div class="exam-actions">
+            ${exam.status === 'pending' ? `
+              <button class="exam-btn exam-btn-primary" onclick="startExam(${exam.id})">
+                Start Exam
+              </button>
+              <button class="exam-btn exam-btn-secondary" onclick="viewDetails(${exam.id})">
+                Details
+              </button>
+            ` : `
+              <button class="exam-btn exam-btn-secondary" onclick="viewResults(${exam.id})">
+                View Results
+              </button>
+              <button class="exam-btn exam-btn-secondary" onclick="retakeExam(${exam.id})">
+                Retake
+              </button>
+            `}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterExams(filter) {
+      currentFilter = filter;
+
+      
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      event.target.classList.add('active');
+
+      renderExams();
+    }
+
+    function startExam(examId) {
+      const exam = exams.find(e => e.id === examId);
+      if (exam) {
+        sessionStorage.setItem('currentExam', JSON.stringify(exam));
+        window.location.href = 'exam.html';
+      }
+    }
+
+    function viewDetails(examId) {
+      const exam = exams.find(e => e.id === examId);
+      alert(`Exam: ${exam.title}\n\nDuration: ${exam.duration} minutes\nQuestions: ${exam.questions}\n\n${exam.description}`);
+    }
+
+    function viewResults(examId) {
+      const exam = exams.find(e => e.id === examId);
+      alert(`Results for ${exam.title}\n\nScore: ${exam.score}%\n\nYour performance exceeds expectations!`);
+    }
+
+    function retakeExam(examId) {
+      if (confirm('Are you sure you want to retake this exam? Previous score will be overwritten.')) {
+        startExam(examId);
+      }
+    }
+
+    function logout() {
+      if (confirm('Are you sure you want to logout?')) {
+        sessionStorage.clear();
+        localStorage.removeItem('rememberedUser');
+        window.location.href = 'login.html';
+      }
+    }
+
+    
+    window.addEventListener('load', initDashboard);
+  </script>
+</body>
+</html>

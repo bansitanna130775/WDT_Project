@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Dashboard - ExamPro</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    body {
+      background: linear-gradient(135deg, #111b2e 0%, #080c14 100%);
+      min-height: 100vh;
+    }
+
+    .dashboard-header {
+      background: linear-gradient(135deg, rgba(129, 140, 248, 0.1) 0%, rgba(56, 189, 248, 0.1) 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 24px 0;
+      margin-bottom: 32px;
+    }
+
+    .dashboard-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .dashboard-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .user-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--accent2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+      color: #000;
+    }
+
+    .user-details h3 {
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .user-details p {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .logout-btn {
+      background: rgba(248, 113, 113, 0.15);
+      border: 1px solid rgba(248, 113, 113, 0.3);
+      color: #f87171;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .logout-btn:hover {
+      background: rgba(248, 113, 113, 0.25);
+      border-color: #f87171;
+    }
+
+    .page-title {
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+
+    .page-subtitle {
+      color: var(--muted);
+      margin-bottom: 32px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+      margin-bottom: 48px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      transition: all 0.3s;
+    }
+
+    .stat-card:hover {
+      border-color: var(--accent2);
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .stat-subtext {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .analytics {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 32px;
+    }
+
+    .analytics h2 {
+      font-size: 1.2rem;
+      margin-bottom: 20px;
+    }
+
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .analytics-item {
+      text-align: center;
+    }
+
+    .analytics-icon {
+      font-size: 32px;
+      margin-bottom: 12px;
+    }
+
+    .analytics-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .analytics-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .students-section h2 {
+      font-size: 1.3rem;
+      margin-bottom: 16px;
+    }
+
+    .search-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .search-input {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    .search-input::placeholder {
+      color: var(--muted);
+    }
+
+    .search-btn {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .search-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.25);
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      padding: 16px;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    td {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    tbody tr:hover {
+      background: rgba(56, 189, 248, 0.05);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .student-name {
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .status-active {
+      background: rgba(52, 211, 153, 0.1);
+      color: var(--green);
+    }
+
+    .status-inactive {
+      background: rgba(100, 116, 139, 0.1);
+      color: var(--muted);
+    }
+
+    .score {
+      font-weight: 700;
+    }
+
+    .score-high {
+      color: var(--green);
+    }
+
+    .score-medium {
+      color: #fbbf24;
+    }
+
+    .score-low {
+      color: #f87171;
+    }
+
+    .action-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 4px 12px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .action-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: var(--muted);
+    }
+
+    .empty-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 768px) {
+      .dashboard-nav {
+        flex-direction: column;
+        gap: 12px;
+        align-items: start;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .page-title {
+        font-size: 1.5rem;
+      }
+
+      .table-wrapper {
+        font-size: 12px;
+      }
+
+      th, td {
+        padding: 12px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  
+  <div class="dashboard-header">
+    <div class="dashboard-container">
+      <div class="dashboard-nav">
+        <div>
+          <h1 class="page-title">Teacher Dashboard</h1>
+          <p class="page-subtitle">Monitor student progress and performance</p>
+        </div>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+      </div>
+
+      <div class="user-info">
+        <div class="user-avatar" id="userAvatar">T</div>
+        <div class="user-details">
+          <h3 id="userName">Teacher Name</h3>
+          <p id="userEmail">TEA001</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dashboard-container">
+    
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Students</div>
+        <div class="stat-value" id="totalStudents">0</div>
+        <div class="stat-subtext">Active</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Exams Created</div>
+        <div class="stat-value" id="totalExams">0</div>
+        <div class="stat-subtext">In progress</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Class Average</div>
+        <div class="stat-value" id="classAverage">0%</div>
+        <div class="stat-subtext">All assessments</div>
+      </div>
+    </div>
+
+    
+    <div class="analytics">
+      <h2> Analytics Overview</h2>
+      <div class="analytics-grid">
+        <div class="analytics-item">
+          <div class="analytics-icon"> </div>
+          <div class="analytics-value" id="completedAssessments">0</div>
+          <div class="analytics-label">Completed Assessments</div>
+        </div>
+        <div class="analytics-item">
+          <div class="analytics-icon"></div>
+          <div class="analytics-value" id="pendingAssessments">0</div>
+          <div class="analytics-label">Pending Assessments</div>
+        </div>
+        <div class="analytics-item">
+          <div class="analytics-icon"></div>
+          <div class="analytics-value" id="topScore">0%</div>
+          <div class="analytics-label">Highest Score</div>
+        </div>
+        <div class="analytics-item">
+          <div class="analytics-icon"></div>
+          <div class="analytics-value" id="lowestScore">0%</div>
+          <div class="analytics-label">Lowest Score</div>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="students-section">
+      <h2>Student Progress</h2>
+
+      <div class="search-bar">
+        <input 
+          type="text" 
+          class="search-input" 
+          id="searchInput" 
+          placeholder="Search student name or ID..."
+          onkeyup="filterStudents()"
+        >
+        <button class="search-btn" onclick="filterStudents()">Search</button>
+      </div>
+
+      <div class="table-wrapper">
+        <table id="studentsTable">
+          <thead>
+            <tr>
+              <th>Student Name</th>
+              <th>Student ID</th>
+              <th>Exams Taken</th>
+              <th>Average Score</th>
+              <th>Status</th>
+              <th>Last Activity</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    
+    const students = [
+      {
+        id: 1,
+        name: 'Rajesh Kumar',
+        studentId: 'STU001',
+        examsTaken: 5,
+        averageScore: 82,
+        status: 'active',
+        lastActivity: '2024-12-20'
+      },
+      {
+        id: 2,
+        name: 'Priya Sharma',
+        studentId: 'STU002',
+        examsTaken: 4,
+        averageScore: 88,
+        status: 'active',
+        lastActivity: '2024-12-21'
+      },
+      {
+        id: 3,
+        name: 'Arjun Singh',
+        studentId: 'STU003',
+        examsTaken: 3,
+        averageScore: 75,
+        status: 'active',
+        lastActivity: '2024-12-19'
+      },
+      {
+        id: 4,
+        name: 'Anaya Patel',
+        studentId: 'STU004',
+        examsTaken: 6,
+        averageScore: 95,
+        status: 'active',
+        lastActivity: '2024-12-21'
+      },
+      {
+        id: 5,
+        name: 'Karan Gupta',
+        studentId: 'STU005',
+        examsTaken: 2,
+        averageScore: 68,
+        status: 'active',
+        lastActivity: '2024-12-15'
+      },
+      {
+        id: 6,
+        name: 'Sneha Nair',
+        studentId: 'STU006',
+        examsTaken: 5,
+        averageScore: 90,
+        status: 'inactive',
+        lastActivity: '2024-12-10'
+      }
+    ];
+
+    
+    const exams = [
+      { title: 'Web Development Technologies', completed: 4, pending: 2 },
+      { title: 'Data Structures', completed: 3, pending: 3 },
+      { title: 'Kali Linux', completed: 6, pending: 0 },
+      { title: 'Ethical Hacking', completed: 5, pending: 1 },
+      { title: 'Operating System and Security', completed: 4, pending: 2 }
+    ];
+
+    function initDashboard() {
+      
+      const userRole = sessionStorage.getItem('userRole');
+      const userId = sessionStorage.getItem('userId');
+
+      if (userRole !== 'teacher' || !userId) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      
+      document.getElementById('userName').textContent = 'Teacher ' + userId;
+      document.getElementById('userEmail').textContent = userId;
+      document.getElementById('userAvatar').textContent = 'T';
+
+   
+      updateStats();
+
+      
+      renderStudents();
+    }
+
+    function updateStats() {
+      const totalStudents = students.length;
+      const totalExams = exams.length;
+      const classAverage = Math.round(
+        students.reduce((sum, s) => sum + s.averageScore, 0) / totalStudents
+      );
+      const total = students.reduce((sum, s) => sum + s.examsTaken, 0);
+      const completedAssessments = total;
+      const pendingAssessments = students.reduce((sum, s) => sum + (6 - s.examsTaken), 0);
+      const topScore = Math.max(...students.map(s => s.averageScore));
+      const lowestScore = Math.min(...students.map(s => s.averageScore));
+
+      document.getElementById('totalStudents').textContent = totalStudents;
+      document.getElementById('totalExams').textContent = totalExams;
+      document.getElementById('classAverage').textContent = classAverage + '%';
+      document.getElementById('completedAssessments').textContent = completedAssessments;
+      document.getElementById('pendingAssessments').textContent = pendingAssessments;
+      document.getElementById('topScore').textContent = topScore + '%';
+      document.getElementById('lowestScore').textContent = lowestScore + '%';
+    }
+
+    function renderStudents(studentsToShow = students) {
+      const tbody = document.getElementById('tableBody');
+
+      if (studentsToShow.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" style="text-align: center; padding: 40px;">
+              <div class="empty-state">
+                <div class="empty-icon">🔍</div>
+                <h3>No students found</h3>
+              </div>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = studentsToShow.map(student => {
+        let scoreClass = 'score-high';
+        if (student.averageScore < 75) scoreClass = 'score-low';
+        else if (student.averageScore < 85) scoreClass = 'score-medium';
+
+        return `
+          <tr>
+            <td><span class="student-name">${student.name}</span></td>
+            <td>${student.studentId}</td>
+            <td>${student.examsTaken} / 6</td>
+            <td>
+              <span class="score ${scoreClass}">
+                ${student.averageScore}%
+              </span>
+            </td>
+            <td>
+              <span class="status-badge ${student.status === 'active' ? 'status-active' : 'status-inactive'}">
+                ${student.status === 'active' ? '🟢 Active' : '🔴 Inactive'}
+              </span>
+            </td>
+            <td>${new Date(student.lastActivity).toLocaleDateString()}</td>
+            <td>
+              <button class="action-btn" onclick="viewStudentDetails(${student.id})">
+                View Details
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function filterStudents() {
+      const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+      
+      const filtered = students.filter(student => 
+        student.name.toLowerCase().includes(searchTerm) ||
+        student.studentId.toLowerCase().includes(searchTerm)
+      );
+
+      renderStudents(filtered);
+    }
+
+    function viewStudentDetails(studentId) {
+      const student = students.find(s => s.id === studentId);
+      const breakdown = `
+Detailed Performance Report
+───────────────────────────
+Student: ${student.name} (${student.studentId})
+
+Performance:
+  • Total Exams: ${student.examsTaken} / 6
+  • Average Score: ${student.averageScore}%
+  • Status: ${student.status.toUpperCase()}
+  • Last Activity: ${student.lastActivity}
+
+ Trends:
+  • Consistent performer
+  • No major concerns
+      `;
+      alert(breakdown);
+    }
+
+    function logout() {
+      if (confirm('Are you sure you want to logout?')) {
+        sessionStorage.clear();
+        localStorage.removeItem('rememberedUser');
+        window.location.href = 'login.html';
+      }
+    }
+
+    
+    window.addEventListener('load', initDashboard);
+  </script>
+</body>
+</html>
